@@ -28,6 +28,6 @@ field = [
   { name = "window", basic = "text", read_only = true, label = "screenshots.screenshot.window" },
   # The program that owns the window (its name in the catalog); empty for a whole screen.
   { name = "program", basic = "text", read_only = true, label = "screenshots.screenshot.program" },
-  { name = "taken_at", basic = "dateTime", required = true, read_only = true, label = "screenshots.screenshot.taken-at" },
-  { name = "taken_by", basic = "reference", target = "Actor", read_only = true, label = "screenshots.screenshot.taken-by" },
+  { name = "taken-at", basic = "dateTime", required = true, read_only = true, label = "screenshots.screenshot.taken-at" },
+  { name = "taken-by", basic = "reference", target = "Actor", read_only = true, label = "screenshots.screenshot.taken-by" },
 ]
