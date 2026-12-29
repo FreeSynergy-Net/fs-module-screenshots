@@ -6,5 +6,5 @@ screenshots.screenshot.picture = Picture
 screenshots.screenshot.source = Source
 screenshots.screenshot.window = Window
 screenshots.screenshot.program = Program
-screenshots.screenshot.taken-at = Taken at
-screenshots.screenshot.taken-by = Taken by
+screenshots.screenshot.moment = Taken at
+screenshots.screenshot.taker = Taken by
