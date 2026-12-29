@@ -1,0 +1,73 @@
+format = "fsp/1"
+role = "module"
+# Sheet of the module `screenshots` (AI-written, Claude Sonnet 5.5; sheet only, no code): a screenshot is an object of the object host. The module holds only its own records; the pixels come from the screen part of the OS family and the picture itself is a record of the module `picture` (JPEG XL), never a file of this module.
+# Own windows are taken without a consent word (the program asks the OS for its own window only); a whole screen is taken only by a person (human_only) with a consent proof, a per-use grant of the module `access` that is never stored as a standing yes. The consent proof field is the card C1 of the CHECKLIST (the target kind is not released yet).
+module = "screenshots"
+contract = "screenshots"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["screenshots"]
+requires = [{ "module" = "picture", "required" = true, "at_least" = "0.2.0" }]
+
+[[kinds]]
+kind = "screenshot"
+ai_access = "read"
+object = "Screenshot"
+names = "label"
+label = "screenshots.screenshot"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+forms = ["rows@1.0.0"]
+word_written = ["label", "picture", "source", "window", "program", "taken-at", "taken-by"]
+field = [
+  { name = "label", basic = "text", required = true, label = "screenshots.screenshot.label" },
+  # The picture record (module `picture`) that holds the pixels.
+  { name = "picture", basic = "reference", target = "Picture", required = true, read_only = true, label = "screenshots.screenshot.picture" },
+  { name = "source", basic = "choice", required = true, read_only = true, choices = ["own-window", "whole-screen"], label = "screenshots.screenshot.source" },
+  # The window as the OS names it; empty for a whole screen.
+  { name = "window", basic = "text", read_only = true, label = "screenshots.screenshot.window" },
+  # The program that owns the window (its name in the catalog); empty for a whole screen.
+  { name = "program", basic = "text", read_only = true, label = "screenshots.screenshot.program" },
+  { name = "taken_at", basic = "dateTime", required = true, read_only = true, computed = "now", label = "screenshots.screenshot.taken-at" },
+  { name = "taken_by", basic = "text", required = true, read_only = true, computed = "actor", label = "screenshots.screenshot.taken-by" },
+]
+
+# Take a screenshot of an OWN window: the asking program's window only, no consent word.
+[[commands]]
+capability = "take.window"
+object = "Screenshot"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "screenshots.cmd.take-window"
+help = { topic = "screenshots-take-window", text = "screenshots.help.take-window" }
+
+# Take a screenshot of a whole screen: only a person (human_only), with a consent proof.
+[[commands]]
+capability = "take.screen"
+object = "Screenshot"
+activity = "Create"
+access = "write"
+human_only = true
+call = "FormSource.invoke"
+label = "screenshots.cmd.take-screen"
+help = { topic = "screenshots-take-screen", text = "screenshots.help.take-screen" }
+
+[[commands]]
+capability = "screenshots.list"
+object = "Screenshot"
+activity = "View"
+access = "read"
+call = "FormSource.invoke"
+label = "screenshots.cmd.list"
+help = { topic = "screenshots-list", text = "screenshots.help.list" }
+
+[[commands]]
+capability = "screenshots.delete"
+object = "Screenshot"
+activity = "Delete"
+access = "write"
+human_only = true
+call = "FormSource.invoke"
+label = "screenshots.cmd.delete"
+help = { topic = "screenshots-delete", text = "screenshots.help.delete" }
