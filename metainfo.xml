@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>net.freesynergy.modules.Screenshots</id>
+  <extends>net.freesynergy.Starter</extends>
+  <name>Screenshots</name>
+  <summary>FreeSynergy module screenshots: the screenshots of one person as records of the object host (sheet only, no code)</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-screenshots</url>
+  <custom>
+    <value key="fs:provides">screenshots@0.1.0</value>
+  </custom>
+  <releases>
+    <release version="0.0.1"/>
+  </releases>
+</component>
