@@ -1,4 +1,5 @@
 # Words of the screenshots module (Unicode MessageFormat 2). One entry per label of commands.toml. German file: card (Haiku translation).
+screenshots.ask.delete = Delete this screenshot? It goes to the trash.
 screenshots.screenshot = Screenshot
 screenshots.screenshot.label = Name
 screenshots.screenshot.picture = Picture
@@ -7,11 +8,3 @@ screenshots.screenshot.window = Window
 screenshots.screenshot.program = Program
 screenshots.screenshot.taken-at = Taken at
 screenshots.screenshot.taken-by = Taken by
-screenshots.cmd.take-window = Take a screenshot of an own window
-screenshots.cmd.take-screen = Take a screenshot of the whole screen
-screenshots.cmd.list = List the screenshots
-screenshots.cmd.delete = Delete a screenshot
-screenshots.help.take-window = Takes a picture of the window of the asking program. No other window is ever captured.
-screenshots.help.take-screen = Takes a picture of a whole screen. Only a person can ask, and every use needs the consent of that person; the consent is never stored as a standing yes.
-screenshots.help.list = Lists the screenshots with their source, window, program and time.
-screenshots.help.delete = Deletes a screenshot. Only a person can; the picture goes to the trash.

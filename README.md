@@ -1,6 +1,6 @@
 # fs-module-screenshots
 
-The screenshots of a person as records of the object host (sheet only, no code of its own). Words: `take.window` (an own window, no consent), `take.screen` (a whole screen, a person only, with a consent proof), `screenshots.list`, `screenshots.delete`.
+The screenshots of a person as records of the object host (sheet only, no code of its own). The kind `screenshots` and its generic words (the take words `take.window` and `take.screen` are cards).
 
 The pixels come from the screen part of the OS family (Wayland portal, Windows Graphics Capture); the picture is a record of the module `picture`. The program is `fs-screenshots`.
 
