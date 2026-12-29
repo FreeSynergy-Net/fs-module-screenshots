@@ -1,0 +1,11 @@
+# A sheet-only module: no crate. The workspace holds only the version of the package (the commands gate reads it here).
+[workspace]
+resolver = "2"
+members = []
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/FreeSynergy-Net/fs-module-screenshots"
+publish = ["freesynergy"]
