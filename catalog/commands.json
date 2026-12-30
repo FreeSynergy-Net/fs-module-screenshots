@@ -1,0 +1,144 @@
+{
+  "catalog_version": "1.0.0",
+  "commands": [
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "screenshots.take.window",
+      "help": {
+        "text": "screenshots.help.take-window",
+        "topic": "screenshots-take-window"
+      },
+      "human_only": true,
+      "label": "screenshots.cmd.take-window",
+      "object": "Screenshot",
+      "params": [
+        {
+          "label": "screenshots.screenshot.label",
+          "order": 1,
+          "path": "label",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "label": "screenshots.screenshot.window",
+          "order": 2,
+          "path": "window",
+          "type": "text"
+        },
+        {
+          "label": "screenshots.screenshot.program",
+          "order": 3,
+          "path": "program",
+          "type": "text"
+        },
+        {
+          "label": "screenshots.take.wait",
+          "order": 4,
+          "path": "wait",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "contract": "screenshots",
+  "contract_version": "0.1.0",
+  "form_source_level": 2,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "kinds": [
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "screenshots.screenshot.label",
+          "name": "label",
+          "required": true
+        },
+        {
+          "basic": "reference",
+          "label": "screenshots.screenshot.picture",
+          "name": "picture",
+          "read_only": true,
+          "required": true,
+          "target": "Picture"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "own-window",
+            "whole-screen"
+          ],
+          "label": "screenshots.screenshot.source",
+          "name": "source",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "text",
+          "label": "screenshots.screenshot.window",
+          "name": "window",
+          "read_only": true
+        },
+        {
+          "basic": "text",
+          "label": "screenshots.screenshot.program",
+          "name": "program",
+          "read_only": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "screenshots.screenshot.moment",
+          "name": "moment",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "reference",
+          "label": "screenshots.screenshot.taker",
+          "name": "taker",
+          "read_only": true,
+          "target": "Actor"
+        }
+      ],
+      "kind": "screenshots",
+      "label": "screenshots.screenshot",
+      "names": "label",
+      "object": "Screenshot",
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        }
+      ],
+      "standard": "screenshots",
+      "words": [
+        {
+          "ask": "screenshots.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        }
+      ]
+    }
+  ],
+  "module": "screenshots",
+  "provides": [
+    "screenshots"
+  ],
+  "requires": [
+    {
+      "at_least": "0.2.0",
+      "module": "picture",
+      "required": true
+    }
+  ],
+  "scope": "own-contract",
+  "version": "0.0.1"
+}
