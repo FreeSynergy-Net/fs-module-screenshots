@@ -79,6 +79,10 @@ pub fn take_window(
         return Err(Refusal::WindowChanged);
     }
     holds(&grabbed.after, cap)?;
+    let expected = u64::from(facts.width) * u64::from(facts.height) * 4;
+    if grabbed.rgba.len() as u64 != expected {
+        return Err(Refusal::BadPixels);
+    }
     let picture = pictures.store(facts.width, facts.height, &grabbed.rgba)?;
     let taken = Taken {
         label: call.label.clone(),
@@ -93,7 +97,9 @@ pub fn take_window(
     if write_record(&taken) {
         Ok(taken)
     } else {
-        pictures.trash(&taken.picture);
-        Err(Refusal::RecordFailed)
+        match pictures.trash(&taken.picture) {
+            Ok(()) => Err(Refusal::RecordFailed),
+            Err(_) => Err(Refusal::RecordFailedPictureOrphaned(taken.picture)),
+        }
     }
 }

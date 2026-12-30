@@ -1,88 +1,10 @@
 //! Rows of `take.window`, with a fake OS part and a fake picture module.
 
-use std::cell::RefCell;
+mod common;
 
-use fs_module_screenshots_natives::{
-    Call, CallerKind, Grabbed, PictureRef, Pictures, Refusal, Screen, Selector, TakeId,
-    WindowFacts, take_window,
-};
+use common::{FakePictures, FakeScreen, facts};
+use fs_module_screenshots_natives::{Call, CallerKind, PictureRef, Refusal, TakeId, take_window};
 
-fn facts(id: u64, ours: bool) -> WindowFacts {
-    WindowFacts {
-        id,
-        title: "t".into(),
-        program: "fs-notes".into(),
-        ours,
-        minimized: false,
-        width: 10,
-        height: 10,
-    }
-}
-
-struct FakeScreen {
-    found: Result<WindowFacts, Refusal>,
-    yes: bool,
-    covered: bool,
-    after_id: Option<u64>,
-    asked: RefCell<u32>,
-    grabbed: RefCell<u32>,
-    cap: u64,
-}
-impl FakeScreen {
-    fn ok() -> Self {
-        Self {
-            found: Ok(facts(1, true)),
-            yes: true,
-            covered: false,
-            after_id: None,
-            asked: 0.into(),
-            grabbed: 0.into(),
-            cap: 1_000_000,
-        }
-    }
-}
-impl Screen for FakeScreen {
-    fn max_pixels(&self) -> u64 {
-        self.cap
-    }
-    fn locate(&self, _: &Selector) -> Result<WindowFacts, Refusal> {
-        self.found.clone()
-    }
-    fn ask(&self, _: &WindowFacts, _: TakeId) -> Result<bool, Refusal> {
-        *self.asked.borrow_mut() += 1;
-        Ok(self.yes)
-    }
-    fn grab(&self, f: &WindowFacts, _: TakeId) -> Result<Grabbed, Refusal> {
-        *self.grabbed.borrow_mut() += 1;
-        let mut after = f.clone();
-        if let Some(id) = self.after_id {
-            after.id = id;
-        }
-        Ok(Grabbed {
-            after,
-            covered: self.covered,
-            rgba: vec![0; 400],
-        })
-    }
-}
-#[derive(Default)]
-struct FakePictures {
-    stored: RefCell<u32>,
-    trashed: RefCell<u32>,
-    fail: bool,
-}
-impl Pictures for FakePictures {
-    fn store(&self, _: u32, _: u32, _: &[u8]) -> Result<PictureRef, Refusal> {
-        if self.fail {
-            return Err(Refusal::PictureFailed);
-        }
-        *self.stored.borrow_mut() += 1;
-        Ok(PictureRef("p1".into()))
-    }
-    fn trash(&self, _: &PictureRef) {
-        *self.trashed.borrow_mut() += 1;
-    }
-}
 fn call() -> Call {
     Call {
         caller: CallerKind::Person,
@@ -197,4 +119,31 @@ fn params_are_checked() {
     let mut c = call();
     c.label = String::new();
     assert_eq!(take_window(&s, &p, &c, |_| true), Err(Refusal::BadLabel));
+}
+#[test]
+fn wrong_buffer_length_never_reaches_the_picture_store() {
+    let p = FakePictures::default();
+    for len in [399, 401, 0, 800] {
+        let mut s = FakeScreen::ok();
+        s.len = len;
+        assert_eq!(
+            take_window(&s, &p, &call(), |_| true),
+            Err(Refusal::BadPixels)
+        );
+    }
+    assert_eq!(*p.stored.borrow(), 0);
+}
+#[test]
+fn failed_trash_names_the_orphan() {
+    let s = FakeScreen::ok();
+    let p = FakePictures {
+        trash_fails: true,
+        ..FakePictures::default()
+    };
+    assert_eq!(
+        take_window(&s, &p, &call(), |_| false),
+        Err(Refusal::RecordFailedPictureOrphaned(PictureRef(
+            "p1".into()
+        )))
+    );
 }

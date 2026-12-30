@@ -139,6 +139,10 @@ pub enum Refusal {
     WindowChanged,
     /// The picture could not be stored; no record was written.
     PictureFailed,
+    /// The grabbed buffer is not exactly width x height x 4 bytes; nothing was stored.
+    BadPixels,
     /// The record could not be written; the picture went to the trash.
     RecordFailed,
+    /// The record could not be written and the picture could NOT be trashed: it is an orphan the person's host must clean up (named, never silent).
+    RecordFailedPictureOrphaned(PictureRef),
 }

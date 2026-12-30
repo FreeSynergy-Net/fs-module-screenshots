@@ -38,5 +38,8 @@ pub trait Pictures {
     fn store(&self, width: u32, height: u32, rgba: &[u8]) -> Result<PictureRef, Refusal>;
 
     /// Moves a picture to the trash (the failure path of a record that was not written).
-    fn trash(&self, picture: &PictureRef);
+    ///
+    /// # Errors
+    /// Any refusal; the plan then names the orphan.
+    fn trash(&self, picture: &PictureRef) -> Result<(), Refusal>;
 }
