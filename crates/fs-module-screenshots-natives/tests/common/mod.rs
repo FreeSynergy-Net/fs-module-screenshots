@@ -24,6 +24,7 @@ pub struct FakeScreen {
     pub yes: bool,
     pub covered: bool,
     pub after_id: Option<u64>,
+    pub after_program: Option<String>,
     pub asked: RefCell<u32>,
     pub grabbed: RefCell<u32>,
     pub cap: u64,
@@ -36,6 +37,7 @@ impl FakeScreen {
             yes: true,
             covered: false,
             after_id: None,
+            after_program: None,
             asked: 0.into(),
             grabbed: 0.into(),
             cap: 1_000_000,
@@ -58,6 +60,9 @@ impl Screen for FakeScreen {
         let mut after = f.clone();
         if let Some(id) = self.after_id {
             after.id = id;
+        }
+        if let Some(program) = &self.after_program {
+            after.program.clone_from(program);
         }
         Ok(Grabbed {
             after,
