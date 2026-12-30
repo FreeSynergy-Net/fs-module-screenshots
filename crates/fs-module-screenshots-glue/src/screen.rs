@@ -7,17 +7,20 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use fs_core_os::{
-    ConsentProof, ConsentRequest, MAX_PIXELS, ProgramName, ScreenPart, ScreenTarget,
-    TakeId as OsTake, WindowId, ask_consent, grab,
+    CONSENT_LIFETIME, ConsentProof, ConsentRequest, MAX_PIXELS, ProgramName, ScreenPart,
+    ScreenTarget, TakeId as OsTake, WindowId, ask_consent, grab,
 };
 use fs_module_screenshots_natives::{Grabbed, Refusal, Screen, Selector, TakeId, WindowFacts};
 
 use crate::map;
 
+/// How many asked-and-unused proofs the adapter keeps at once.
+const MAX_OPEN_PROOFS: usize = 8;
+
 /// The plan's `Screen` over one OS screen part.
 pub struct OsScreen<P: ScreenPart> {
     part: P,
-    proofs: Mutex<HashMap<[u8; 16], (ConsentProof, WindowId)>>,
+    proofs: Mutex<HashMap<[u8; 16], (ConsentProof, WindowId, Instant)>>,
     poll: Duration,
 }
 
@@ -76,10 +79,13 @@ impl<P: ScreenPart> Screen for OsScreen<P> {
         };
         match ask_consent(&self.part, &request) {
             Ok(proof) => {
-                self.proofs
-                    .lock()
-                    .expect("the proof lock")
-                    .insert(take.0, (proof, WindowId(facts.id)));
+                let mut proofs = self.proofs.lock().expect("the proof lock");
+                // A proof the plan never used (a refusal after the ask) dies with its lifetime; the map is bounded.
+                proofs.retain(|_, (_, _, made)| made.elapsed() < CONSENT_LIFETIME);
+                if proofs.len() >= MAX_OPEN_PROOFS {
+                    return Err(Refusal::ConsentRefused);
+                }
+                proofs.insert(take.0, (proof, WindowId(facts.id), Instant::now()));
                 Ok(true)
             }
             Err(fs_core_os::Refusal::Refused(fs_core_os::RefusedReason::NotTrusted)) => Ok(false),
@@ -89,7 +95,7 @@ impl<P: ScreenPart> Screen for OsScreen<P> {
 
     fn grab(&self, facts: &WindowFacts, take: TakeId) -> Result<Grabbed, Refusal> {
         // One proof, one grab: the entry leaves the map here, for this take and this window only.
-        let (proof, window) = self
+        let (proof, window, _) = self
             .proofs
             .lock()
             .expect("the proof lock")

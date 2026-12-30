@@ -93,3 +93,19 @@ fn a_proof_for_one_window_never_grabs_another() {
         Refusal::WindowChanged
     );
 }
+
+#[test]
+fn asked_and_unused_proofs_are_bounded() {
+    let os = screen(true);
+    let facts = os.locate(&Selector::Window(7)).expect("facts");
+    for take in 0..8u8 {
+        assert_eq!(os.ask(&facts, TakeId([take; 16])), Ok(true));
+    }
+    assert_eq!(
+        os.ask(&facts, TakeId([99; 16])).unwrap_err(),
+        Refusal::ConsentRefused
+    );
+    // A used proof makes room again.
+    os.grab(&facts, TakeId([0; 16])).expect("grab");
+    assert_eq!(os.ask(&facts, TakeId([99; 16])), Ok(true));
+}
