@@ -1,0 +1,16 @@
+# Keep debug output small.
+[profile.dev]
+debug = "line-tables-only"
+incremental = true
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+debug = false
+strip = "symbols"
+lto = "thin"
+
+# The registry of our crates: the one index string, the same everywhere.
+[registries.freesynergy]
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"

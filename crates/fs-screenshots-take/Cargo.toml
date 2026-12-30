@@ -1,0 +1,28 @@
+[package]
+name = "fs-screenshots-take"
+description = "Takes a PNG of one program window in a private virtual X server, without touching anybody's desktop"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_screenshots_take"
+
+[[bin]]
+name = "fs-shot"
+path = "src/main.rs"
+
+[dependencies]
+x11rb = "0.13"
+png = "0.18"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
