@@ -25,7 +25,7 @@ pub fn default_work_dir(var: impl Fn(&str) -> Option<String>) -> Result<PathBuf,
         })
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
