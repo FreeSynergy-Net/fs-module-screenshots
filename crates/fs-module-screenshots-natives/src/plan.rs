@@ -71,7 +71,11 @@ pub fn take_window(
     }
     let grabbed = screen.grab(&facts, call.take)?;
     // The grab answered facts again: the same window, the same size, never covered.
-    if grabbed.covered || grabbed.after.id != facts.id || grabbed.after.width != facts.width || grabbed.after.height != facts.height {
+    if grabbed.covered
+        || grabbed.after.id != facts.id
+        || grabbed.after.width != facts.width
+        || grabbed.after.height != facts.height
+    {
         return Err(Refusal::WindowChanged);
     }
     holds(&grabbed.after, cap)?;

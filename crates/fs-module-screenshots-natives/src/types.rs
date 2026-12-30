@@ -1,4 +1,6 @@
 //! The values of the word: the call, the facts the OS part reports, the record, the closed refusals.
+//!
+//! Pattern: Value objects - plain data with no behaviour; the refusals are a closed enum.
 
 /// Longest label, in characters (the label is the person's own text).
 pub const MAX_LABEL_CHARS: usize = 120;

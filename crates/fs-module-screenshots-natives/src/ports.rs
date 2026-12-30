@@ -1,4 +1,6 @@
 //! The two ports the glue implements: the OS screen part and the module `picture`.
+//!
+//! Pattern: Ports and adapters - the plan sees only these traits; the glue adapts the OS family and the picture module to them.
 
 use crate::types::{Grabbed, PictureRef, Refusal, Selector, TakeId, WindowFacts};
 
