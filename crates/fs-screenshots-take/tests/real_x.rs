@@ -1,5 +1,7 @@
 //! One real row: an own Xvfb and a window of `xmessage`; skipped (and says so) when either is not installed.
 
+#![cfg(unix)]
+
 use std::time::Duration;
 
 use fs_screenshots_take::take::take_window;
