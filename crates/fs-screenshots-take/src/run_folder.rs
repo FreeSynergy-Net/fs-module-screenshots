@@ -50,16 +50,18 @@ impl RunFolder {
     }
 }
 
-/// Mode 0700 on the runtime folder (on a system without modes the folder stays as made).
+/// Mode 0700 on the runtime folder.
+#[cfg(unix)]
 fn protect(runtime: &Path) -> Result<(), TakeError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(runtime, fs::Permissions::from_mode(0o700))
-            .map_err(|e| TakeError::io(format!("protecting {}", runtime.display()), e))?;
-    }
-    #[cfg(not(unix))]
-    let _ = runtime;
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(runtime, fs::Permissions::from_mode(0o700))
+        .map_err(|e| TakeError::io(format!("protecting {}", runtime.display()), e))
+}
+
+/// A system without modes keeps the folder as made.
+#[cfg(not(unix))]
+#[allow(clippy::unnecessary_wraps)]
+fn protect(_runtime: &Path) -> Result<(), TakeError> {
     Ok(())
 }
 
