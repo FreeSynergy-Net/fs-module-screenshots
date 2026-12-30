@@ -38,6 +38,9 @@ fn holds(facts: &WindowFacts, cap: u64) -> Result<(), Refusal> {
     if facts.minimized {
         return Err(Refusal::Minimized);
     }
+    if facts.width == 0 || facts.height == 0 {
+        return Err(Refusal::EmptyWindow);
+    }
     if u64::from(facts.width) * u64::from(facts.height) > cap {
         return Err(Refusal::TooBig);
     }
@@ -75,12 +78,15 @@ pub fn take_window(
         || grabbed.after.id != facts.id
         || grabbed.after.width != facts.width
         || grabbed.after.height != facts.height
+        || grabbed.after.program != facts.program
     {
         return Err(Refusal::WindowChanged);
     }
     holds(&grabbed.after, cap)?;
-    let expected = u64::from(facts.width) * u64::from(facts.height) * 4;
-    if grabbed.rgba.len() as u64 != expected {
+    let expected = u64::from(facts.width)
+        .checked_mul(u64::from(facts.height))
+        .and_then(|pixels| pixels.checked_mul(4));
+    if expected != Some(grabbed.rgba.len() as u64) {
         return Err(Refusal::BadPixels);
     }
     let picture = pictures.store(facts.width, facts.height, &grabbed.rgba)?;

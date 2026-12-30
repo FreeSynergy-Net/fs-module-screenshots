@@ -3,6 +3,7 @@
 mod common;
 
 use common::{FakePictures, FakeScreen, facts};
+use fs_module_screenshots_natives::WindowFacts;
 use fs_module_screenshots_natives::{Call, CallerKind, PictureRef, Refusal, TakeId, take_window};
 
 fn call() -> Call {
@@ -146,4 +147,29 @@ fn failed_trash_names_the_orphan() {
             "p1".into()
         )))
     );
+}
+#[test]
+fn a_window_without_area_is_refused_before_ask() {
+    let mut s = FakeScreen::ok();
+    s.found = Ok(WindowFacts {
+        width: 0,
+        ..facts(1, true)
+    });
+    let p = FakePictures::default();
+    assert_eq!(
+        take_window(&s, &p, &call(), |_| true),
+        Err(Refusal::EmptyWindow)
+    );
+    assert_eq!(*s.asked.borrow(), 0);
+}
+#[test]
+fn another_program_after_the_grab_is_refused() {
+    let mut s = FakeScreen::ok();
+    s.after_program = Some("fs-other".into());
+    let p = FakePictures::default();
+    assert_eq!(
+        take_window(&s, &p, &call(), |_| true),
+        Err(Refusal::WindowChanged)
+    );
+    assert_eq!(*p.stored.borrow(), 0);
 }

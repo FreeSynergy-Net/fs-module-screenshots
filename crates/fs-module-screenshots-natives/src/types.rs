@@ -129,6 +129,8 @@ pub enum Refusal {
     NotOurWindow,
     /// The window is minimized.
     Minimized,
+    /// The window has no area (width or height is 0); an empty picture is never stored.
+    EmptyWindow,
     /// The window is larger than the cap; no pixel was allocated.
     TooBig,
     /// The family has no screen way.
