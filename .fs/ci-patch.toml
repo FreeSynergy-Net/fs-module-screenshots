@@ -1,0 +1,3 @@
+# The neighbour crates that are not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when indexed).
+[patch.freesynergy]
+fs-core-os = { git = "https://github.com/FreeSynergy-Net/fs-core-os", rev = "87b6f1ef68c6cf99010edca36b87dca7b60d9483" }

@@ -60,8 +60,6 @@ pub struct Call {
 pub struct WindowFacts {
     /// The window id as the OS names it.
     pub id: u64,
-    /// The window title, shown in the ask only; never stored.
-    pub title: String,
     /// The program that owns the window.
     pub program: String,
     /// Whether the window is one of our program windows.
