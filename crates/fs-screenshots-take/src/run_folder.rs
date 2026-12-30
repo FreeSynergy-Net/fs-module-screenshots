@@ -7,9 +7,6 @@ use std::path::{Path, PathBuf};
 
 use crate::error::TakeError;
 
-/// Where the run folders live by default; never `/tmp`.
-pub const DEFAULT_BASE: &str = "/srv/FreeSynergy/.scratch/shot-run";
-
 /// The folder `<base>/<pid>` with the four XDG folders of the program inside.
 #[derive(Debug)]
 pub struct RunFolder {
@@ -17,7 +14,7 @@ pub struct RunFolder {
 }
 
 impl RunFolder {
-    /// Creates the folder; the runtime folder gets mode 0700.
+    /// Creates the folder; it and the runtime folder get mode 0700.
     ///
     /// # Errors
     /// `Io` when a folder cannot be made.
@@ -28,6 +25,7 @@ impl RunFolder {
             fs::create_dir_all(&folder)
                 .map_err(|e| TakeError::io(format!("creating {}", folder.display()), e))?;
         }
+        protect(&root)?;
         protect(&root.join("runtime"))?;
         Ok(Self { root })
     }

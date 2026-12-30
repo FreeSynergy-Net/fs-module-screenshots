@@ -17,8 +17,10 @@ fn xvfb_and_xmessage_give_a_png_of_the_message_window_only() {
         return;
     }
     let dir = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).unwrap();
-    let out = dir.path().join("window.png");
-    let mut display = XvfbDisplay::new(&dir.path().join("run"), (1000, 800)).unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let out = root.join("window.png");
+    let run = root.join("run");
+    let mut display = XvfbDisplay::new(&run, (1000, 800)).unwrap();
     let program = vec!["xmessage".to_string(), "hello".to_string()];
     let window = take_window(&mut display, &out, &program, Duration::from_secs(2)).unwrap();
     assert!(

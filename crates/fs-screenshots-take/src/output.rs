@@ -8,11 +8,31 @@ use std::path::{Path, PathBuf};
 
 use crate::error::TakeError;
 
-/// Refuses an existing path that is a link or not a regular file. A missing path and a regular file pass.
+/// Refuses an output path that is a link, a folder or a special file, or whose parent folders (any level) contain a link.
+/// A missing path and a regular file pass.
 ///
 /// # Errors
-/// `BadOutput` for a link, folder or special file; `Io` when the path cannot be read.
+/// `BadOutput` for a link or a bad file type; `Io` when the path cannot be read.
 pub fn check_output_path(path: &Path) -> Result<(), TakeError> {
+    for parent in path
+        .ancestors()
+        .skip(1)
+        .filter(|p| !p.as_os_str().is_empty())
+    {
+        match fs::symlink_metadata(parent) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                return Err(TakeError::BadOutput(path.to_path_buf()));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(TakeError::io(
+                    format!("reading {}", parent.display()),
+                    error,
+                ));
+            }
+        }
+    }
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.file_type().is_file() => Ok(()),
         Ok(_) => Err(TakeError::BadOutput(path.to_path_buf())),

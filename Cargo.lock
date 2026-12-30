@@ -77,6 +77,7 @@ name = "fs-screenshots-take"
 version = "0.0.1"
 dependencies = [
  "png",
+ "rustix",
  "tempfile",
  "thiserror",
  "x11rb",

@@ -8,7 +8,8 @@ use std::time::Duration;
 use crate::error::TakeError;
 
 /// The usage line.
-pub const USAGE: &str = "fs-shot [--wait SECONDS] [--size WxH] <out.png> -- <program> [args...]";
+pub const USAGE: &str =
+    "fs-shot [--wait SECONDS] [--size WxH] [--work-dir FOLDER] <out.png> -- <program> [args...]";
 
 /// What the person asked for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +18,8 @@ pub struct Options {
     pub wait: Duration,
     /// Size of the virtual screen (default 1400x900).
     pub size: (u32, u32),
+    /// The folder of the run folders (`--work-dir`); `None` means the default of `work_dir::default_work_dir`.
+    pub work_dir: Option<PathBuf>,
     /// The PNG to write.
     pub out: PathBuf,
     /// The program and its arguments.
@@ -55,6 +58,7 @@ pub fn parse(arguments: &[String]) -> Result<Options, TakeError> {
     let mut wait = Duration::from_secs(8);
     let mut size = (1400, 900);
     let mut out: Option<PathBuf> = None;
+    let mut work_dir: Option<PathBuf> = None;
     let mut iterator = arguments.iter();
     while let Some(argument) = iterator.next() {
         match argument.as_str() {
@@ -72,6 +76,12 @@ pub fn parse(arguments: &[String]) -> Result<Options, TakeError> {
                         .ok_or_else(|| usage("--size needs a value"))?,
                 )?;
             }
+            "--work-dir" => {
+                let value = iterator
+                    .next()
+                    .ok_or_else(|| usage("--work-dir needs a value"))?;
+                work_dir = Some(PathBuf::from(value));
+            }
             "--" => {
                 let program: Vec<String> = iterator.cloned().collect();
                 let out = out.ok_or_else(|| usage("the output file is missing"))?;
@@ -81,6 +91,7 @@ pub fn parse(arguments: &[String]) -> Result<Options, TakeError> {
                 return Ok(Options {
                     wait,
                     size,
+                    work_dir,
                     out,
                     program,
                 });
@@ -106,12 +117,22 @@ mod tests {
     #[test]
     fn full_line_is_parsed() {
         let options = parse(&args(&[
-            "--wait", "2.5", "--size", "800x600", "a.png", "--", "prog", "-x",
+            "--wait",
+            "2.5",
+            "--size",
+            "800x600",
+            "--work-dir",
+            "/w",
+            "a.png",
+            "--",
+            "prog",
+            "-x",
         ]))
         .unwrap();
         assert_eq!(options.wait, Duration::from_millis(2500));
         assert_eq!(options.size, (800, 600));
         assert_eq!(options.out, PathBuf::from("a.png"));
+        assert_eq!(options.work_dir, Some(PathBuf::from("/w")));
         assert_eq!(options.program, args(&["prog", "-x"]));
     }
 

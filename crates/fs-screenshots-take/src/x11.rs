@@ -2,24 +2,23 @@
 //!
 //! Pattern: Adapter (real) of the port `display::Display`.
 
-use std::fs::File;
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::os::unix::process::CommandExt;
+use std::path::Path;
+use std::process::{Child, Stdio};
 use std::thread::sleep;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use rustix::process::{Pid, Signal, kill_process_group};
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{ConnectionExt, ImageFormat, ImageOrder, MapState};
 use x11rb::rust_connection::RustConnection;
 
+use crate::cookie::Cookie;
 use crate::display::{Bgrx, Display, WindowInfo};
 use crate::error::TakeError;
 use crate::pixels::check_size;
 use crate::run_folder::RunFolder;
-
-const FIRST_DISPLAY: u32 = 100;
-const TRIES: u32 = 8;
-const COME_UP: Duration = Duration::from_secs(10);
+use crate::server;
 
 /// An Xvfb of its own plus the program running in it. Only these two processes are ever stopped.
 pub struct XvfbDisplay {
@@ -47,59 +46,6 @@ impl XvfbDisplay {
         })
     }
 
-    fn command(&self, program: &str) -> Command {
-        let mut command = Command::new(program);
-        command.env_remove("WAYLAND_DISPLAY").env_remove("DISPLAY");
-        for (key, value) in self.folder.environment() {
-            command.env(key, value);
-        }
-        command
-    }
-
-    fn log(&self, name: &str) -> Result<Stdio, TakeError> {
-        let path: PathBuf = self.folder.root().join(name);
-        File::create(&path)
-            .map(Stdio::from)
-            .map_err(|e| TakeError::io(format!("creating {}", path.display()), e))
-    }
-
-    fn try_display(&mut self, number: u32) -> Result<bool, TakeError> {
-        let (width, height) = self.size;
-        let mut command = self.command("Xvfb");
-        command
-            .arg(format!(":{number}"))
-            .args([
-                "-screen",
-                "0",
-                &format!("{width}x{height}x24"),
-                "-nolisten",
-                "tcp",
-            ])
-            .stdin(Stdio::null())
-            .stdout(self.log("xvfb.log")?)
-            .stderr(self.log("xvfb-error.log")?);
-        let mut child = command
-            .spawn()
-            .map_err(|e| TakeError::Display(format!("cannot start Xvfb: {e}")))?;
-        let name = format!(":{number}");
-        let started = Instant::now();
-        while started.elapsed() < COME_UP {
-            if matches!(child.try_wait(), Ok(Some(_))) {
-                return Ok(false);
-            }
-            if let Ok(connected) = x11rb::connect(Some(&name)) {
-                self.connection = Some(connected);
-                self.server = Some(child);
-                self.name = name;
-                return Ok(true);
-            }
-            sleep(Duration::from_millis(100));
-        }
-        let _ = child.kill();
-        let _ = child.wait();
-        Err(TakeError::Display("Xvfb did not come up in time".into()))
-    }
-
     fn connection(&self) -> Result<&(RustConnection, usize), TakeError> {
         self.connection
             .as_ref()
@@ -107,9 +53,13 @@ impl XvfbDisplay {
     }
 }
 
-fn busy(number: u32) -> bool {
-    Path::new(&format!("/tmp/.X11-unix/X{number}")).exists()
-        || Path::new(&format!("/tmp/.X{number}-lock")).exists()
+/// Stops a program with everything it started: its whole process group.
+fn kill_group(child: &mut Child) {
+    if let Some(group) = i32::try_from(child.id()).ok().and_then(Pid::from_raw) {
+        let _ = kill_process_group(group, Signal::KILL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 fn display_error(error: impl std::fmt::Display) -> TakeError {
@@ -118,32 +68,29 @@ fn display_error(error: impl std::fmt::Display) -> TakeError {
 
 impl Display for XvfbDisplay {
     fn start(&mut self) -> Result<(), TakeError> {
-        let mut number = FIRST_DISPLAY;
-        for _ in 0..TRIES {
-            while busy(number) {
-                number += 1;
-            }
-            if self.try_display(number)? {
-                return Ok(());
-            }
-            number += 1;
-        }
-        Err(TakeError::Display(
-            "Xvfb exited on every display tried".into(),
-        ))
+        let cookie = Cookie::generate()?;
+        let authority = self.folder.root().join("xauthority");
+        cookie.write_authority_file(&authority)?;
+        let server = server::start(&self.folder, self.size, &cookie, &authority)?;
+        self.connection = Some((server.connection, 0));
+        self.name = server.name;
+        self.server = Some(server.child);
+        Ok(())
     }
 
     fn launch(&mut self, program: &[String]) -> Result<(), TakeError> {
         let (file, arguments) = program
             .split_first()
             .ok_or_else(|| TakeError::Program("no program given".into()))?;
-        let mut command = self.command(file);
+        let mut command = server::run_command(&self.folder, file);
         command
             .args(arguments)
             .env("DISPLAY", &self.name)
+            .env("XAUTHORITY", self.folder.root().join("xauthority"))
+            .process_group(0)
             .stdin(Stdio::null())
-            .stdout(self.log("app.log")?)
-            .stderr(self.log("app-error.log")?);
+            .stdout(server::log_file(&self.folder, "app.log")?)
+            .stderr(server::log_file(&self.folder, "app-error.log")?);
         let child = command
             .spawn()
             .map_err(|e| TakeError::Program(format!("cannot start {file}: {e}")))?;
@@ -224,12 +171,12 @@ impl Display for XvfbDisplay {
 
     fn stop(&mut self) {
         self.connection = None;
-        for mut child in [self.program.take(), self.server.take()]
-            .into_iter()
-            .flatten()
-        {
-            let _ = child.kill();
-            let _ = child.wait();
+        if let Some(mut program) = self.program.take() {
+            kill_group(&mut program);
+        }
+        if let Some(mut server) = self.server.take() {
+            let _ = server.kill();
+            let _ = server.wait();
         }
     }
 }

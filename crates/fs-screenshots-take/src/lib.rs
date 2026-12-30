@@ -5,13 +5,20 @@
 
 pub mod choice;
 pub mod cli;
+#[cfg(unix)]
+pub mod cookie;
 pub mod display;
 pub mod error;
 pub mod fake;
+pub mod numbers;
 pub mod output;
 pub mod pixels;
 pub mod run_folder;
+#[cfg(unix)]
+pub mod server;
 pub mod take;
+pub mod work_dir;
+#[cfg(unix)]
 pub mod x11;
 
 pub use error::TakeError;
