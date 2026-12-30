@@ -1,0 +1,13 @@
+[package]
+name = "fs-module-screenshots-natives"
+description = "The pure plan of the word take.window of the module screenshots: params, consent order, refusals, the record; no host, no clock, no screen"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }

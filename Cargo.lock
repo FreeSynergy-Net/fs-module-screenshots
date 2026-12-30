@@ -73,6 +73,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-module-screenshots-natives"
+version = "0.0.1"
+
+[[package]]
 name = "fs-screenshots-take"
 version = "0.0.1"
 dependencies = [
