@@ -10,24 +10,23 @@ use fs_module_screenshots_natives::{Refusal, WindowFacts};
 
 /// The facts of the plan from the facts of the OS; a window without a program name is not ours in the plan's eyes.
 pub fn facts(id: WindowId, os: &OsFacts) -> WindowFacts {
-    let ours = os.owner == WindowOwner::Ours;
+    let ours = os.owner() == WindowOwner::Ours;
     WindowFacts {
         id: id.0,
         program: os
-            .program
-            .as_ref()
+            .program()
             .map(|name: &ProgramName| name.as_str().to_owned())
             .unwrap_or_default(),
         ours,
-        minimized: os.view == WindowView::Minimized,
-        width: os.size.width(),
-        height: os.size.height(),
+        minimized: os.view() == WindowView::Minimized,
+        width: os.size().width(),
+        height: os.size().height(),
     }
 }
 
 /// Whether the pixels cover the whole window of these facts.
 pub fn covered(os: &OsFacts) -> bool {
-    os.view == WindowView::Covered
+    os.view() == WindowView::Covered
 }
 
 /// The plan's refusal for one refusal of the OS part.
