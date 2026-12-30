@@ -1,7 +1,6 @@
 //! Rows of the take without X: the fake display, the output file and the refusals.
 
 use std::fs;
-use std::os::unix::fs::symlink;
 use std::path::Path;
 use std::time::Duration;
 
@@ -90,13 +89,14 @@ fn no_window_and_a_failing_start_stop_the_display_too() {
     assert_eq!(broken.calls, ["start", "stop"]);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_link_or_a_folder_as_output_is_refused_and_nothing_starts() {
     let dir = folder();
     let target = dir.path().join("target.txt");
     fs::write(&target, "keep").unwrap();
     let link = dir.path().join("link.png");
-    symlink(&target, &link).unwrap();
+    std::os::unix::fs::symlink(&target, &link).unwrap();
     let mut display = fake(vec![win(1, 2, 2)]);
     assert!(matches!(
         take_window(&mut display, &link, &program(), Duration::ZERO),
@@ -120,6 +120,7 @@ fn a_regular_file_is_replaced_by_a_rename() {
     assert_eq!(decode(&out).0.width, 2);
 }
 
+#[cfg(unix)]
 #[test]
 fn the_run_folder_has_a_private_runtime_dir_and_goes_away() {
     use fs_screenshots_take::run_folder::RunFolder;

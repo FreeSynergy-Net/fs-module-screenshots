@@ -3,7 +3,6 @@
 //! Pattern: Guard (removes its folder when dropped).
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::error::TakeError;
@@ -29,9 +28,7 @@ impl RunFolder {
             fs::create_dir_all(&folder)
                 .map_err(|e| TakeError::io(format!("creating {}", folder.display()), e))?;
         }
-        let runtime = root.join("runtime");
-        fs::set_permissions(&runtime, fs::Permissions::from_mode(0o700))
-            .map_err(|e| TakeError::io(format!("protecting {}", runtime.display()), e))?;
+        protect(&root.join("runtime"))?;
         Ok(Self { root })
     }
 
@@ -51,6 +48,19 @@ impl RunFolder {
             ("XDG_CACHE_HOME", self.root.join("cache")),
         ]
     }
+}
+
+/// Mode 0700 on the runtime folder (on a system without modes the folder stays as made).
+fn protect(runtime: &Path) -> Result<(), TakeError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(runtime, fs::Permissions::from_mode(0o700))
+            .map_err(|e| TakeError::io(format!("protecting {}", runtime.display()), e))?;
+    }
+    #[cfg(not(unix))]
+    let _ = runtime;
+    Ok(())
 }
 
 impl Drop for RunFolder {
