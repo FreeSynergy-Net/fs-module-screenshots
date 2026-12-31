@@ -89,10 +89,13 @@ impl<P: ScreenPart> Screen for OsScreen<P> {
         }
         match ask_consent(&self.part, &request) {
             Ok(proof) => {
-                self.proofs
-                    .lock()
-                    .expect("the proof lock")
-                    .insert(take.0, (proof, WindowId(facts.id), Instant::now()));
+                // Two takes can ask at the same time: the room is checked again in the SAME lock scope as the insert (K4).
+                let mut proofs = self.proofs.lock().expect("the proof lock");
+                proofs.retain(|_, (_, _, made)| made.elapsed() < CONSENT_LIFETIME);
+                if proofs.len() >= MAX_OPEN_PROOFS {
+                    return Err(Refusal::ConsentRefused);
+                }
+                proofs.insert(take.0, (proof, WindowId(facts.id), Instant::now()));
                 Ok(true)
             }
             Err(fs_core_os::Refusal::Refused(fs_core_os::RefusedReason::NotTrusted)) => Ok(false),
