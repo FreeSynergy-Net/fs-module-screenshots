@@ -1,0 +1,21 @@
+[package]
+name = "fs-module-screenshots-glue"
+description = "Adapts the OS screen part of fs-core-os to the Screen port of the take.window plan: one consent proof per take, one grab per proof"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-core-os = { version = "0.2.0", registry = "freesynergy" }
+fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+fs-module-screenshots-natives = { version = "0.0.1", path = "../fs-module-screenshots-natives", registry = "freesynergy" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fs_os_fake)'] }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }

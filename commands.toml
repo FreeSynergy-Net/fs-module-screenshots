@@ -6,7 +6,6 @@ contract_version = "0.1.0"
 scope = "own-contract"
 form_source_level = 2
 provides = ["screenshots"]
-commands = []
 requires = [{ "module" = "picture", "required" = true, "at_least" = "0.2.0" }]
 
 [[kinds]]
@@ -31,3 +30,42 @@ field = [
   { name = "moment", basic = "dateTime", required = true, read_only = true, label = "screenshots.screenshot.moment" },
   { name = "taker", basic = "reference", target = "Actor", read_only = true, label = "screenshots.screenshot.taker" },
 ]
+
+# The human-only word of the module: a person's own hand takes a picture of ONE window of our own programs; the native of `fs-module-screenshots-natives`
+# asks the consent through the OS part first, stores the picture through the module `picture` and writes the Screenshot record. No run and no AI seat may
+# start it (`human_only`); a record is only created, so there is no `expect`. Exactly one of `window` and `program` is given; `wait` only with `program`.
+
+[[commands]]
+capability = "screenshots.take.window"
+object = "Screenshot"
+activity = "Create"
+human_only = true
+call = "FormSource.invoke"
+label = "screenshots.cmd.take-window"
+access = "write"
+help = { text = "screenshots.help.take-window", topic = "screenshots-take-window" }
+
+[[commands.params]]
+path = "label"
+type = "text"
+required = true
+label = "screenshots.screenshot.label"
+order = 1
+
+[[commands.params]]
+path = "window"
+type = "text"
+label = "screenshots.screenshot.window"
+order = 2
+
+[[commands.params]]
+path = "program"
+type = "text"
+label = "screenshots.screenshot.program"
+order = 3
+
+[[commands.params]]
+path = "wait"
+type = "number"
+label = "screenshots.take.wait"
+order = 4

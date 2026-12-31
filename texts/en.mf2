@@ -1,5 +1,8 @@
 # Words of the screenshots module (Unicode MessageFormat 2). One entry per label of commands.toml. German file: card (Haiku translation).
 screenshots.ask.delete = Delete this screenshot? It goes to the trash.
+screenshots.cmd.take-window = Take a picture of a window
+screenshots.help.take-window = Takes a picture of one window of your own programs, never of other programs. Give the window or the program (and, for a program, how many seconds to wait for its window). The picture is kept only as your own screenshot.
+screenshots.take.wait = Seconds to wait for the window (at most 60)
 screenshots.screenshot = Screenshot
 screenshots.screenshot.label = Name
 screenshots.screenshot.picture = Picture

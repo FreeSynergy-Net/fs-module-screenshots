@@ -9,7 +9,6 @@ use fs_module_screenshots_natives::{
 pub fn facts(id: u64, ours: bool) -> WindowFacts {
     WindowFacts {
         id,
-        title: "t".into(),
         program: "fs-notes".into(),
         ours,
         minimized: false,
